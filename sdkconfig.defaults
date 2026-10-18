@@ -1,0 +1,2 @@
+# Default target: standard ESP32 (ESP32 DevKit)
+CONFIG_IDF_TARGET="esp32"
