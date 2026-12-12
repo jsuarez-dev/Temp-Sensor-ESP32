@@ -1,2 +1,5 @@
 # Default target: standard ESP32 (ESP32 DevKit)
 CONFIG_IDF_TARGET="esp32"
+
+# Enable MQTT protocol 5.0 support (gates network.protocol_ver in mqtt_client.h)
+CONFIG_MQTT_PROTOCOL_5=y

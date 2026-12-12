@@ -1,6 +1,6 @@
 # AGENTS.md
 
-ESP32 firmware (ESP-IDF, C) that reads DS18B20 temperature sensor(s) over 1-Wire and prints to serial. Single source file: `main/main.c`. No test suite — verification is a successful build.
+ESP32 firmware (ESP-IDF, C): reads DS18B20 temperature sensor(s) over 1-Wire and publishes to an MQTT broker over WiFi. App code: `main/main.c` (sensors + MQTT), `main/wifi_connect.c` (blocking WiFi connect). Credentials live in `main/secrets.h` (**gitignored, never commit**; recreate from `main/secrets.example.h`); non-secret settings in `main/config.h`. No test suite — verification is a successful build.
 
 ## Environment (Windows-specific, non-obvious)
 
@@ -28,7 +28,9 @@ ESP32 firmware (ESP-IDF, C) that reads DS18B20 temperature sensor(s) over 1-Wire
 
 ## Dependencies
 
-- `espressif/ds18b20` ^0.4.0 (+ transitive `espressif/onewire_bus`) declared in `main/idf_component.yml`.
+- `espressif/ds18b20` ^0.4.0 (+ transitive `espressif/onewire_bus`) declared in `main/idf_component.yml`; WiFi/MQTT (`esp_wifi`, `esp_event`, `esp_netif`, `nvs_flash`, `mqtt`) are built into IDF.
+- MQTT uses **protocol v5** over plain TCP (no TLS), set via `.session.protocol_ver = MQTT_PROTOCOL_V_5` in `main/main.c` (in IDF 5.5 the field is in `session_t`, NOT `network_t`). v5 support must also be compiled in via `CONFIG_MQTT_PROTOCOL_5=y` (in `sdkconfig.defaults`). After editing `sdkconfig.defaults`, delete the generated `sdkconfig` before building, otherwise the new defaults are not applied.
+- Gotcha: `main/CMakeLists.txt` declares an explicit `REQUIRES` list. Once explicit, managed components are NOT auto-added — `espressif__onewire_bus` and `espressif__ds18b20` must stay in that list, and any new `#include` from another component (e.g. `esp_driver_gpio`) must be added there too.
 - `managed_components/`, `dependencies.lock`, `sdkconfig`, `build/` are generated — never edit; they are gitignored except `dependencies.lock` is currently untracked-regenerable.
 - The DS18B20 API in use (v0.4.0): enumerate with `onewire_new_device_iter` → `ds18b20_new_device_from_enumeration`, then loop `ds18b20_trigger_temperature_conversion_for_all` → `ds18b20_get_temperature`. Read the real headers in `managed_components/espressif__ds18b20/include/` before assuming API details — older docs show a different API.
 
