@@ -24,6 +24,7 @@
 
 #include "config.h"
 #include "wifi_connect.h"
+#include "status_led.h"
 
 #define ONEWIRE_BUS_GPIO   GPIO_NUM_15  // GPIO connected to the DS18B20 data line
 #define MAX_DS18B20_COUNT  4            // Maximum number of sensors supported on the bus
@@ -45,10 +46,12 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT connected to broker");
         s_mqtt_connected = true;
+        status_led_set_mqtt(true);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGW(TAG, "MQTT disconnected from broker");
         s_mqtt_connected = false;
+        status_led_set_mqtt(false);
         break;
     case MQTT_EVENT_ERROR:
         ESP_LOGE(TAG, "MQTT error event, type=%d", event->error_handle->error_type);
@@ -101,6 +104,9 @@ static void mqtt_publish_temperature(int index, float temperature)
 // ------------------------------------------------------------------
 void app_main(void)
 {
+    // LED starts solid ON (nothing connected yet)
+    status_led_init();
+
     // ------------------------------------------------------------------
     // 1. Network: connect WiFi (blocks until we have an IP), then MQTT
     // ------------------------------------------------------------------

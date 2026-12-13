@@ -1,6 +1,6 @@
 # AGENTS.md
 
-ESP32 firmware (ESP-IDF, C): reads DS18B20 temperature sensor(s) over 1-Wire and publishes to an MQTT broker over WiFi. App code: `main/main.c` (sensors + MQTT), `main/wifi_connect.c` (blocking WiFi connect). Credentials live in `main/secrets.h` (**gitignored, never commit**; recreate from `main/secrets.example.h`); non-secret settings in `main/config.h`. No test suite — verification is a successful build.
+ESP32 firmware (ESP-IDF, C): reads DS18B20 temperature sensor(s) over 1-Wire and publishes to an MQTT broker over WiFi. App code: `main/main.c` (sensors + MQTT), `main/wifi_connect.c` (blocking WiFi connect), `main/status_led.c` (GPIO 2 LED feedback task). Credentials live in `main/secrets.h` (**gitignored, never commit**; recreate from `main/secrets.example.h`); non-secret settings in `main/config.h`. No test suite — verification is a successful build.
 
 ## Environment (Windows-specific, non-obvious)
 
@@ -37,5 +37,6 @@ ESP32 firmware (ESP-IDF, C): reads DS18B20 temperature sensor(s) over 1-Wire and
 ## Hardware facts that affect the code
 
 - 1-Wire data pin: **GPIO 15**, `MAX_DS18B20_COUNT` 4, `READ_INTERVAL_MS` 2000 — all `#define`s at top of `main/main.c`.
+- Onboard status LED: **GPIO 2**, active high, driven by the `status_led` FreeRTOS task (solid = no WiFi; quick blink 0.5s on/off = WiFi only; slow blink 1s on/off = WiFi + MQTT). State flags set via `status_led_set_wifi/mqtt()` from the WiFi/MQTT event handlers. Can be fully compiled out with `STATUS_LED_ENABLED 0` in `main/config.h` (calls become no-op inlines).
 - Sensor requires 4.7 kΩ pull-up DATA→3.3V; the code enables the internal pull-up only as fallback.
 - If no sensor is found at boot, the firmware intentionally logs and `esp_restart()`s after 5 s — this is expected behavior, not a crash.

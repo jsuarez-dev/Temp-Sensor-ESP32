@@ -52,6 +52,7 @@ Non-secret settings live in **`main/config.h`** (committed):
 |--------------------|------------------------------|----------------------------------------|
 | `MQTT_BASE_TOPIC`  | `home/esp32/temperature`     | Base topic; sensor `i` → `<base>/<i>`  |
 | `MQTT_PUBLISH_QOS` | 1                            | MQTT QoS level                         |
+| `STATUS_LED_ENABLED` | 1                          | 1 = LED feedback on, 0 = off (GPIO 2 free) |
 
 Sensor constants are at the top of `main/main.c`:
 
@@ -60,6 +61,19 @@ Sensor constants are at the top of `main/main.c`:
 | `ONEWIRE_BUS_GPIO`  | GPIO 15   | 1-Wire data pin                  |
 | `MAX_DS18B20_COUNT` | 4         | Max sensors handled on the bus   |
 | `READ_INTERVAL_MS`  | 2000      | Delay between readings           |
+
+## LED feedback (onboard LED, GPIO 2)
+
+| LED pattern                    | Meaning                              |
+|--------------------------------|--------------------------------------|
+| **Solid ON**                   | No WiFi, no MQTT connection          |
+| **Quick blink** (0.5 s on / 0.5 s off) | WiFi connected, MQTT not connected   |
+| **Slow blink** (1 s on / 1 s off)      | WiFi + MQTT connected                |
+
+Driven by a dedicated FreeRTOS task (`main/status_led.c`), so the blink rate
+stays constant while the main loop is busy with sensor reads or network waits.
+Set `STATUS_LED_ENABLED` to `0` in `main/config.h` to disable the feature
+entirely (no task is created and GPIO 2 is left untouched).
 
 ## Build, flash and monitor
 

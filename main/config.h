@@ -14,3 +14,8 @@
 // The client connects using MQTT protocol version 5, plain TCP (no TLS).
 #define MQTT_BASE_TOPIC    "home/esp32/temperature"
 #define MQTT_PUBLISH_QOS   1
+
+// Status LED on GPIO 2 (onboard):
+//   1 = enabled (solid = no WiFi; 0.5s on/off = WiFi only; 1s on/off = WiFi+MQTT)
+//   0 = disabled (no LED task, GPIO 2 left untouched, zero overhead)
+#define STATUS_LED_ENABLED 1
